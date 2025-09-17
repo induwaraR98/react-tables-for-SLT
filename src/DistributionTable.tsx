@@ -12,10 +12,11 @@ import {
   Box,
   Typography,
 } from "@mui/material";
+import { useNavigate } from "react-router-dom";
 
 interface DistributionRow {
   category: string;
-  incidents: number;
+  incidentCount: number;
   percentage: number;
 }
 
@@ -24,8 +25,9 @@ interface DistributionTableProps {
 }
 
 const DistributionTable: React.FC<DistributionTableProps> = ({ data }) => {
+  const navigate = useNavigate();
+
   return (
-    // Outer Box now uses 100% viewport width and height to cover the screen
     <Box
       sx={{
         width: "100vw",
@@ -35,7 +37,7 @@ const DistributionTable: React.FC<DistributionTableProps> = ({ data }) => {
         alignItems: "center",
         justifyContent: "center",
         p: 3,
-        bgcolor: "#f0f0f0", // Added a light background to fill the screen
+        bgcolor: "#f0f0f0", // same background
       }}
     >
       <Typography
@@ -52,8 +54,7 @@ const DistributionTable: React.FC<DistributionTableProps> = ({ data }) => {
           overflow: "hidden",
           bgcolor: "#a5d6a7",
           boxShadow: "0px 4px 20px rgba(0, 0, 0, 0.1)",
-          width: "80%", // The table itself is a percentage of the viewport width
-          height: "auto", // Height adjusts based on content
+          width: "80%",
         }}
       >
         <Table>
@@ -97,10 +98,19 @@ const DistributionTable: React.FC<DistributionTableProps> = ({ data }) => {
 
           <TableBody>
             {data.map((row, index) => (
-              <TableRow key={index} sx={{ bgcolor: "#a5d6a7", height: 100 }}>
+              <TableRow
+                key={index}
+                sx={{
+                  bgcolor: "#a5d6a7",
+                  height: 100,
+                  cursor: "pointer",
+                  "&:hover": { bgcolor: "#81c784" },
+                }}
+                onClick={() => navigate(`/sales/${row.category}`)} // 👈 click row to navigate
+              >
                 <TableCell sx={{ fontSize: "1.3rem" }}>{row.category}</TableCell>
                 <TableCell sx={{ fontSize: "1.3rem" }}>
-                  {row.incidents}
+                  {row.incidentCount}
                 </TableCell>
                 <TableCell>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 3 }}>

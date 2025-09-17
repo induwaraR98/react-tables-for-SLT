@@ -13,6 +13,7 @@ import {
   Typography,
   TextField,
 } from "@mui/material";
+import { useParams, useNavigate } from "react-router-dom";
 
 interface SalesRow {
   category: string;
@@ -20,14 +21,26 @@ interface SalesRow {
   percentage: number;
 }
 
-interface SalesTableProps {
-  data: SalesRow[];
-}
+const allSalesData: Record<string, SalesRow[]> = {
+  Food: [
+    { category: "Rice", incidentCount: 20, percentage: 40 },
+    { category: "Bread", incidentCount: 10, percentage: 20 },
+    { category: "Milk", incidentCount: 20, percentage: 40 },
+  ],
+  Electronics: [
+    { category: "TV", incidentCount: 5, percentage: 25 },
+    { category: "Laptop", incidentCount: 10, percentage: 50 },
+    { category: "Phone", incidentCount: 5, percentage: 25 },
+  ],
+};
 
-const SalesTable: React.FC<SalesTableProps> = ({ data }) => {
+const SalesTable: React.FC = () => {
+  const { categoryName } = useParams<{ categoryName: string }>();
+  const navigate = useNavigate();
   const [search, setSearch] = useState("");
 
-  const filteredData = data.filter((row) =>
+  const salesData = allSalesData[categoryName || ""] || [];
+  const filteredData = salesData.filter((row) =>
     row.category.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -39,7 +52,6 @@ const SalesTable: React.FC<SalesTableProps> = ({ data }) => {
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        justifyContent: "center",
         p: 3,
         bgcolor: "#fff",
       }}
@@ -49,27 +61,23 @@ const SalesTable: React.FC<SalesTableProps> = ({ data }) => {
         variant="h5"
         sx={{ mb: 2, fontWeight: "bold", color: "#000", alignSelf: "flex-start" }}
       >
-        Category Item : Sales
+        Sales for: {categoryName}
       </Typography>
 
-    {/* Search */}
-<TextField
-  placeholder="Search by letter"
-  variant="outlined"
-  size="medium"
-  value={search}
-  onChange={(e) => setSearch(e.target.value)}
-  sx={{
-    mb: 3,
-    bgcolor: "#f5f5f5",
-    borderRadius: "12px",
-    width: "80%", // ⬅️ set width to 80%
-    "& .MuiOutlinedInput-root": {
-      borderRadius: "12px",
-    },
-  }}
-/>
-
+      {/* Search */}
+      <TextField
+        placeholder="Search by letter"
+        variant="outlined"
+        size="medium"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        sx={{
+          mb: 3,
+          bgcolor: "#f5f5f5",
+          borderRadius: "12px",
+          width: "80%", // short search bar
+        }}
+      />
 
       {/* Table */}
       <TableContainer
@@ -84,25 +92,23 @@ const SalesTable: React.FC<SalesTableProps> = ({ data }) => {
       >
         <Table>
           <TableHead>
-            <TableRow sx={{ height: 100 }}>
+            <TableRow sx={{ height: 80 }}>
               <TableCell
                 sx={{
                   fontWeight: "bold",
                   color: "#000",
                   bgcolor: "#66bb6a",
-                  fontSize: "1.5rem",
-                  padding: "24px 16px",
+                  fontSize: "1.2rem",
                 }}
               >
-                Category Item
+                Item
               </TableCell>
               <TableCell
                 sx={{
                   fontWeight: "bold",
                   color: "#000",
                   bgcolor: "#66bb6a",
-                  fontSize: "1.5rem",
-                  padding: "24px 16px",
+                  fontSize: "1.2rem",
                 }}
               >
                 Incident Count
@@ -112,25 +118,21 @@ const SalesTable: React.FC<SalesTableProps> = ({ data }) => {
                   fontWeight: "bold",
                   color: "#000",
                   bgcolor: "#66bb6a",
-                  fontSize: "1.5rem",
-                  padding: "24px 16px",
+                  fontSize: "1.2rem",
                 }}
               >
                 Percentage
               </TableCell>
             </TableRow>
           </TableHead>
-
           <TableBody>
             {filteredData.map((row, index) => (
-              <TableRow key={index} sx={{ bgcolor: "#a5d6a7", height: 100 }}>
-                <TableCell sx={{ fontSize: "1.3rem" }}>{row.category}</TableCell>
-                <TableCell sx={{ fontSize: "1.3rem" }}>
-                  {row.incidentCount}
-                </TableCell>
+              <TableRow key={index}>
+                <TableCell sx={{ fontSize: "1rem" }}>{row.category}</TableCell>
+                <TableCell sx={{ fontSize: "1rem" }}>{row.incidentCount}</TableCell>
                 <TableCell>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 3 }}>
-                    <Typography sx={{ fontSize: "1.3rem", fontWeight: 500 }}>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
+                    <Typography sx={{ fontSize: "1rem", fontWeight: 500 }}>
                       {row.percentage}%
                     </Typography>
                     <LinearProgress
@@ -138,8 +140,8 @@ const SalesTable: React.FC<SalesTableProps> = ({ data }) => {
                       value={row.percentage}
                       sx={{
                         flex: 1,
-                        height: 30,
-                        borderRadius: 15,
+                        height: 20,
+                        borderRadius: 10,
                         bgcolor: "#c8e6c9",
                         "& .MuiLinearProgress-bar": {
                           bgcolor: "#2e7d32",
@@ -154,23 +156,19 @@ const SalesTable: React.FC<SalesTableProps> = ({ data }) => {
         </Table>
       </TableContainer>
 
-      {/* Close button */}
-      <Box sx={{ mt: 3, textAlign: "right", width: "90%" }}>
+      {/* Back button */}
+      <Box sx={{ mt: 3, width: "90%", textAlign: "right" }}>
         <Button
           variant="contained"
+          onClick={() => navigate("/")}
           sx={{
             bgcolor: "#d1c4e9",
             color: "#000",
-            textTransform: "none",
-            borderRadius: "14px",
+            borderRadius: "10px",
             fontWeight: "bold",
-            px: 6,
-            py: 2,
-            fontSize: "1.2rem",
-            "&:hover": { bgcolor: "#b39ddb" },
           }}
         >
-          Close
+          Back
         </Button>
       </Box>
     </Box>
